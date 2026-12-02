@@ -198,7 +198,7 @@ GLProgram::setShaderFiles (IProgram::ShaderType type, const std::vector<std::str
 
 
 bool 
-GLProgram::setValueOfUniform (const std::string &name, void *values) {
+GLProgram::setValueOfUniform (const std::string &name, void *values, Enums::DataType valueType) {
 
 	int i;
 
@@ -207,7 +207,7 @@ GLProgram::setValueOfUniform (const std::string &name, void *values) {
 	if (-1 == i) {
 		return false;
 	}
-	m_Uniforms[i].setValues (values);
+	m_Uniforms[i].setValues (values, valueType);
 	setValueOfUniform(i);
 
 	return true;
@@ -215,13 +215,13 @@ GLProgram::setValueOfUniform (const std::string &name, void *values) {
 
 
 bool
-GLProgram::setValueOfUniform(int loc, void *values) {
+GLProgram::setValueOfUniform(int loc, void *values, Enums::DataType valueType) {
 
 	int i = findUniformByLocation(loc);
 	if (-1 == i) {
 		return false;
 	}
-	m_Uniforms[i].setValues(values);
+	m_Uniforms[i].setValues(values, valueType);
 	setValueOfUniform(i);
 	return true;
 }

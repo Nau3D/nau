@@ -650,6 +650,7 @@ void createMat3(std::unique_ptr<Attribute>& attr, AttributeValues* attribVal, bo
 	bool editable = !attr->getReadOnlyFlag();
 	int step = 1;
 	nau::math::mat3 m3 = attribVal->getPropm3((AttributeValues::Mat3Property)attr->getId());
+	m3.transpose();
 	if (editable && !readOnly) {
 		// must get it ready to edit matrices
 	}
@@ -675,6 +676,7 @@ void createMat4(std::unique_ptr<Attribute>& attr, AttributeValues* attribVal, bo
 	bool editable = !attr->getReadOnlyFlag();
 	int step = 1;
 	nau::math::mat4 m4 = attribVal->getPropm4((AttributeValues::Mat4Property)attr->getId());
+	m4.transpose();
 	if (editable && !readOnly) {
 		// must get it ready to edit matrices
 	}

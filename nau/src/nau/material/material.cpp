@@ -191,7 +191,7 @@ Material::setUniformValues() {
 		for (; progValIter != m_ProgramValues.end(); ++progValIter) {
 
 			void *v = progValIter->second.getValues();
-			m_Shader->setValueOfUniform(progValIter->first, v);
+			m_Shader->setValueOfUniform(progValIter->first, v, progValIter->second.getValueType());
 		}
 	}
 	int x = 3;

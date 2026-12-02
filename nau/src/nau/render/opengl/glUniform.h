@@ -81,7 +81,8 @@ namespace nau
 
 			//void setValues(nau::math::Data *v);
 			//nau::math::Data *getValues();
-			void setValues (void *v);
+			// valueType: type of the Nau value pointed to by v (ProgramValue::getValueType)
+			void setValues (void *v, nau::Enums::DataType valueType);
 			void *getValues(void);
 
 			int getLoc (void);

@@ -82,8 +82,8 @@ namespace nau
 			bool prepare (void);
 			bool restore (void);
 
-			bool setValueOfUniform (const std::string &name, void *values);
-			bool setValueOfUniform(int loc, void *values);
+			bool setValueOfUniform (const std::string &name, void *values, nau::Enums::DataType valueType);
+			bool setValueOfUniform(int loc, void *values, nau::Enums::DataType valueType);
 			void prepareBlocks();
 
 			int getAttributeLocation (const std::string &name);

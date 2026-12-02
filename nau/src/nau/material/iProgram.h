@@ -52,7 +52,7 @@ namespace nau
 
 			virtual void getAttributeNames(std::vector<std::string> *s) = 0;
 
-			virtual bool setValueOfUniform (const std::string &name, void *values) = 0; 
+			virtual bool setValueOfUniform (const std::string &name, void *values, nau::Enums::DataType valueType) = 0; 
 			virtual void prepareBlocks() = 0;
 
 			virtual int getNumberOfUniforms (void) = 0;

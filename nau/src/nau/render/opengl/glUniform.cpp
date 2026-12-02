@@ -1,6 +1,9 @@
 #include "nau.h"
 #include "nau/slogger.h"
 #include "nau/render/opengl/glUniform.h"
+#include "nau/math/numberArray.h"
+
+#include <algorithm>
 
 
 using namespace nau::render;
@@ -39,40 +42,49 @@ GLUniform::getCardinality() {
 
 
 void 
-GLUniform::setValues(void *v) {
-	
-	if (m_ArraySize == 1) {
-		switch (m_SimpleType) {
-		case Enums::BOOL: {
-			GLint b = *(bool*)v ? 1 : 0;
-			memcpy(m_Values.get(), &b, sizeof(GLint));
-			break;
-			
-		}
-		case Enums::BVEC2:
-		case Enums::BVEC3:
-		case Enums::BVEC4: {
-			bool* src = (bool*)((Data*)v)->getPtr();
-			GLint * dst = (GLint*)m_Values.get();
-			int n = Enums::getCardinality(m_SimpleType);
-			for (int i = 0; i < n; ++i)
-				 dst[i] = src[i] ? 1 : 0;
-			break;
-			
-		}
-		case Enums::INT:
-		case Enums::FLOAT:
-		case Enums::UINT:
-		case Enums::SAMPLER:
-		case Enums::DOUBLE:
-			memcpy(m_Values.get(), v, m_Size);
-			break;
-		default:
-			memcpy(m_Values.get(), ((Data *)v)->getPtr(), m_Size);
-		}
+GLUniform::setValues(void *v, Enums::DataType valueType) {
+
+	// Arrays. The only array values Nau has are INTARRAY (NauIntArray), used for
+	// int, bool and sampler arrays: copy as many elements as both sides have.
+	if (valueType == Enums::INTARRAY) {
+		NauIntArray *arr = (NauIntArray *)v;
+		const std::vector<int> &src = arr->getArray();
+		GLint *dst = (GLint *)m_Values.get();
+		int n = std::min((int)src.size(), m_ArraySize);
+		for (int i = 0; i < n; ++i)
+			dst[i] = (m_SimpleType == Enums::BOOL) ? (src[i] != 0) : src[i];
+		return;
 	}
-	else
-		memcpy(m_Values.get(), ((Data *)v)->getPtr(), m_Size);
+	// A scalar value bound to an array uniform sets element 0 only (the code
+	// below writes Enums::getSize(m_SimpleType) bytes, i.e. a single element).
+
+	switch (m_SimpleType) {
+	// C++ bools are 1 byte, GL bool uniforms are ints: convert, never memcpy
+	case Enums::BOOL: {
+		GLint b = *(bool *)v ? 1 : 0;
+		memcpy(m_Values.get(), &b, sizeof(GLint));
+		break;
+	}
+	case Enums::BVEC2:
+	case Enums::BVEC3:
+	case Enums::BVEC4: {
+		bool *src = (bool *)((Data *)v)->getPtr();
+		GLint *dst = (GLint *)m_Values.get();
+		int n = Enums::getCardinality(m_SimpleType);
+		for (int i = 0; i < n; ++i)
+			dst[i] = src[i] ? 1 : 0;
+		break;
+	}
+	case Enums::INT:
+	case Enums::FLOAT:
+	case Enums::UINT:
+	case Enums::SAMPLER:
+	case Enums::DOUBLE:
+		memcpy(m_Values.get(), v, Enums::getSize(m_SimpleType));
+		break;
+	default:
+		memcpy(m_Values.get(), ((Data *)v)->getPtr(), Enums::getSize(m_SimpleType));
+	}
 }
 
 
